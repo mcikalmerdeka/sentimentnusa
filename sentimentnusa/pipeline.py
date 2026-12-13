@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-import logging
 import time
 from datetime import datetime, timezone
 from typing import Callable, Iterator
@@ -19,8 +18,6 @@ from .normalize import normalize_items, result_columns
 from .preprocess import preprocess_dataframe
 from .sample import SAMPLE_TITLE, build_sample_dataframe
 from .scraper import ApifyScraper
-
-logger = logging.getLogger(__name__)
 
 
 def summarize_dataframe(df: pd.DataFrame) -> RunSummary:

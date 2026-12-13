@@ -135,7 +135,7 @@ def _run_value(run: Any, key: str) -> Any:
         try:
             return getter(key)
         except Exception:  # noqa: BLE001 - fall back to attributes
-            pass
+            return getattr(run, key, None)
     return getattr(run, key, None)
 
 

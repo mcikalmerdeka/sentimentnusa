@@ -87,7 +87,7 @@ class SentimentAnalyzer:
                 if mapped in _LABEL_MAP:
                     return _LABEL_MAP[mapped]
             except (ValueError, TypeError, IndexError):
-                pass
+                logger.debug("Could not resolve label index for %r", raw_label)
 
         raise AnalysisError(f"The sentiment model returned an unknown label: {raw_label!r}.")
 

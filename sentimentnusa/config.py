@@ -133,10 +133,6 @@ PLATFORMS: dict[str, PlatformSpec] = {
     ),
 }
 
-PLATFORM_KEYS = tuple(PLATFORMS)
-PLATFORM_LABELS = {key: spec.label for key, spec in PLATFORMS.items()}
-
-
 def get_platform(key: str) -> PlatformSpec:
     """Return a platform spec or raise a user-facing error."""
     try:

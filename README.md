@@ -2,260 +2,188 @@
 
 ![SentimentNusa](assets/SentimentNusa.png)
 
-**SentimentNusa** is a social media sentiment analysis tool designed for Indonesian language content. It scrapes comments from TikTok and Instagram posts, analyzes sentiment using state-of-the-art NLP models, and provides rich visualizations of the results.
+**SentimentNusa** is a Streamlit workspace for Indonesian social-media sentiment
+analysis. It collects public comments from TikTok, Instagram, Facebook, or X,
+cleans the text, scores each comment with an Indonesian RoBERTa model, and turns
+the result into a dashboard you can filter and export.
 
-## Features
+## What you get
 
-- **Multi-Platform Support**: Analyze comments from TikTok, Instagram, Facebook, and X (Twitter)
-- **Indonesian Language Optimized**: Uses `w11wo/indonesian-roberta-base-sentiment-classifier` for accurate sentiment detection
-- **Smart Text Preprocessing**: Automatic cleaning, normalization, and slang translation
-- **Raw Data Persistence**: Automatically saves raw extraction data for future reference
-- **Rich Visualizations**: Sentiment distribution charts and word clouds
-- **User-Friendly Interface**: Interactive Streamlit web UI
-- **Data Export**: Export results to Excel for further analysis
+- **Four platforms** — TikTok, Instagram, Facebook, and X search.
+- **Indonesian-first preprocessing** — URL/mention removal, repeated-character
+  collapse, and slang normalization before scoring.
+- **Confidence-aware results** — every comment has a sentiment label and a
+  model score; filter low-confidence rows in the Comments tab.
+- **Richer context** — author, timestamp, likes, and comment URL are kept when
+  the platform provides them.
+- **Session history** — recent analyses stay in the sidebar for the browser
+  session. Reopen, compare, or delete them without re-scraping.
+- **Exports** — Excel (Results + Summary sheets), CSV, and raw actor JSON.
+- **Token-free sample** — 25 bundled comments run through the real model, so
+  you can evaluate the app without an Apify account.
+- **Per-visitor token** — visitors paste their own Apify token; the public app
+  never spends the owner's credits.
 
-## Quick Start
+## Quick start
 
 ### Prerequisites
 
-- Python 3.10 or higher
-- [Apify API Token](https://console.apify.com/account/integrations) (for social media scraping)
+- Python 3.14 (the repository's `.python-version`)
+- [uv](https://docs.astral.sh/uv/)
+- An [Apify account and API token](https://console.apify.com/settings/integrations)
+  for live scraping. The sample demo does not need one.
 
-### Installation
-
-1. **Clone the repository**
-
-```bash
- git clone https://github.com/mcikalmerdeka/sentimentnusa.git
- cd sentimentnusa
-```
-
-2. **Set up virtual environment**
+### Install and run
 
 ```bash
- # Using uv (recommended)
- uv venv
-
- # Or using venv
- python -m venv .venv
- source .venv/bin/activate  # On Windows: .venv\Scripts\activate
+uv sync
+uv run streamlit run streamlit_app.py
 ```
 
-3. **Install dependencies**
+Open <http://localhost:8501>. The first analysis downloads the sentiment model
+(roughly 500 MB) and may take a minute; later analyses reuse it.
 
-```bash
- # Using uv
- uv pip install -r requirements.txt
+### Local token for the live smoke test
 
- # Or using pip
- pip install -r requirements.txt
-```
-
-4. **Configure environment variables**
-   Copy `.env.example` to `.env` and add your Apify token:
-   Edit the `.env` file:
-   Get your token from: [https://console.apify.com/account/integrations](https://console.apify.com/account/integrations)
-5. **Run the application**
-
-```bash
- uv run app.py
- # Or: python app.py
-```
-
-6. **Open in browser**
-   Navigate to: [http://localhost:7860](http://localhost:7860)
-
-## Usage Guide
-
-### Scraping and Analyzing Real Data
-
-1. **Select Platform**: Choose either TikTok, Instagram, Facebook, or X from the platform selector
-2. **Enter Post URLs**: Input one or more post URLs (comma-separated)
-
-- **TikTok**: `https://www.tiktok.com/@username/video/1234567890`
-- **Instagram**: `https://www.instagram.com/p/ABC123DEF/` or `https://www.instagram.com/reel/ABC123DEF/`
-- **Facebook**: `https://www.facebook.com/page/posts/post-id` or `https://fb.com/...`
-- **X (Twitter)**: `https://x.com/username/status/1234567890` or `https://twitter.com/username/status/1234567890`
-
-3. **Set Comments Limit**: Adjust the slider for number of comments to extract per post (10-500)
-4. **Start Analysis**: Click the "Start Analysis" button
-5. **View Results**: Review sentiment distribution, word clouds, and detailed data table
-6. **Export Data**: Download results to Excel using the "Download Results" button
-
-### Try Sample Data
-
-Use the "Try Sample" tab to test the system with pre-loaded sample comments covering positive, negative, and neutral sentiments.
-
-## Project Structure
-
-```
-SentimentNusa/
-├── app.py                      # Main Streamlit application entry point
-├── requirements.txt            # Python dependencies
-├── .env                        # Environment variables (API tokens)
-├── .env.example                # Example environment file
-├── models/                     # Hugging Face model cache (downloaded at runtime)
-├── data/                       # Data directory
-│   └── raw/                    # Raw extraction data (JSON files)
-└── src/
-    ├── config/
-    │   └── settings.py         # Configuration and constants
-    ├── core/
-    │   ├── scraper.py          # Apify integration for social media scraping
-    │   ├── preprocessor.py     # Text cleaning and normalization
-    │   ├── sentiment_analyzer.py  # Sentiment analysis using transformers
-    │   └── visualizer.py       # Charts and word clouds
-    └── utils/
-        └── helpers.py          # Utility functions
-```
-
-## Technology Stack
-
-| Component           | Technology                                                                                                                      |
-| ------------------- | ------------------------------------------------------------------------------------------------------------------------------- |
-| **Web Framework**   | [Streamlit](https://streamlit.io/)                                                                                                   |
-| **Scraping**        | [Apify](https://apify.com/) + [apify-client](https://pypi.org/project/apify-client/)                                            |
-| **ML/NLP**          | [Hugging Face Transformers](https://huggingface.co/docs/transformers/)                                                          |
-| **Sentiment Model** | [w11wo/indonesian-roberta-base-sentiment-classifier](https://huggingface.co/w11wo/indonesian-roberta-base-sentiment-classifier) |
-| **Visualization**   | [Matplotlib](https://matplotlib.org/) + [WordCloud](https://github.com/amueller/word_cloud)                                     |
-| **Data Processing** | [pandas](https://pandas.pydata.org/) + [NumPy](https://numpy.org/)                                                              |
-
-## Text Preprocessing Pipeline
-
-1. **URL and Mention Removal**: Strips `http://...` and `@username`
-2. **Case Normalization**: Converts to lowercase
-3. **Special Character Removal**: Removes emojis and non-alphabetic characters
-4. **Repeated Character Limiting**: Normalizes words like "bagusss" to "bagus"
-5. **Slang Normalization**: Translates Indonesian slang:
-
-- `gk`, `ga`, `gak` -> `tidak`
-- `bgt`, `bgtt` -> `banget`
-- `dg`, `dgn` -> `dengan`
-- And more...
-
-6. **Stopword Removal** (optional)
-
-## Raw Data Storage
-
-Every scraping operation automatically saves the raw JSON data to `data/raw/` with timestamped filenames:
-
-- `tiktok_raw_20250410_143022.json`
-- `instagram_raw_20250410_143025.json`
-
-This provides a complete backup of the original Apify response data for future reference, debugging, or reprocessing.
-
-## Configuration
-
-### Environment Variables
-
-Create a `.env` file in the project root:
+The Streamlit app intentionally asks for a token in its form. For the optional
+command-line smoke test, copy `.env.example` to `.env` and set:
 
 ```env
-# Required
-APIFY_TOKEN=your_apify_token_here
-
-# Apify Actor IDs (optional - uses defaults if not set)
-APIFY_TIKTOK_ACTOR=BDec00yAmCm1QbMEI
-APIFY_INSTAGRAM_ACTOR=SbK00X0JYCPblD2wp
-APIFY_X_ACTOR=CJdippxWmn9uRfooo
-
-# Optional
-HF_TOKEN=your_hf_token_here  # Avoids rate limits on model download
+APIFY_TOKEN=apify_api_...
 ```
 
-### Apify Actors
+Then run exactly five comments against the configured test video:
 
-The application uses the following public Apify actors:
-
-| Platform  | Actor ID            | Description             |
-| --------- | ------------------- | ----------------------- |
-| TikTok    | `BDec00yAmCm1QbMEI` | TikTok Comments Scraper |
-| Instagram | `SbK00X0JYCPblD2wp` | Instagram Scraper       |
-| X (Twitter)| `CJdippxWmn9uRfooo` | X/Tweet Search Scraper|
-
-These actor IDs can be customized via environment variables if needed.
-
-### X (Twitter) Specific Notes
-
-For X, the system uses a search-based actor to find tweets matching your keywords. Enter search terms (e.g., `prabowo`, `makan bergizi gratis`) instead of URLs. The "Comments per Post" slider controls how many tweets to retrieve (default: up to 500).
-
-Supported X input format:
-- Enter search keywords separated by commas: `prabowo, makan bergizi gratis`
-
-## Example Output
-
-### Sentiment Distribution
-
-```
-Analysis Complete!
-
-Total Comments: 25
-
-Sentiment Distribution:
-- Positive: 10 (40.0%)
-- Negative: 8 (32.0%)
-- Neutral: 7 (28.0%)
-
-Dominant Sentiment: positive
+```bash
+uv run python scripts/live_tiktok_smoke.py
 ```
 
-### Sample Analysis Results
+This spends a small amount of Apify credit (approximately $0.03 at the time of
+writing). The app itself never reads this value.
 
-| Original Text                 | Cleaned Text                   | Sentiment | Source    |
-| ----------------------------- | ------------------------------ | --------- | --------- |
-| Bagus banget videonya!        | bagus banget videonya          | positive  | tiktok    |
-| Jelek banget, gak recommended | jelek banget tidak recommended | negative  | instagram |
-| Biasa aja sih                 | biasa saja                     | neutral   | tiktok    |
+## Using the app
+
+1. Open **Analyze**.
+2. Choose a platform.
+3. Paste public post URLs (TikTok, Instagram, Facebook) or search keywords (X).
+   Use newlines or commas for up to five inputs.
+4. Set the result limit. Comment platforms allow 5–500; X requires 20–500
+   because of the actor's minimum.
+5. Optionally include replies (TikTok, Instagram, Facebook).
+6. Paste your Apify token and run the analysis.
+7. Review **Overview**, **Comments**, and **Word clouds**; then export.
+
+### Supported inputs
+
+| Platform | Input | Example |
+| --- | --- | --- |
+| TikTok | Video URL | `https://www.tiktok.com/@user/video/1234567890` |
+| Instagram | Post or reel URL | `https://www.instagram.com/p/ABC123/` |
+| Facebook | Post, video, or reel URL | `https://www.facebook.com/page/posts/post-id` |
+| X | Search keywords | `prabowo, makan bergizi gratis` |
+
+Only public content is available. Private, deleted, or login-walled posts may
+return no usable comments.
+
+## Project structure
+
+```text
+streamlit_app.py                 # composition root: page config, sidebar, navigation
+app_pages/
+  analyze.py                     # thin page wrapper
+  workflow.py                    # thin page wrapper
+sentimentnusa/
+  config.py                      # paths, platform specs, environment, tokens
+  models.py                      # typed request, run, summary, and event contracts
+  scraper.py                     # Apify validation, actor inputs, errors
+  normalize.py                   # actor output -> curated comment DataFrame
+  preprocess.py                  # Indonesian cleaning and slang normalization
+  analyzer.py                    # RoBERTa pipeline wrapper and confidence
+  pipeline.py                    # scrape -> normalize -> clean -> score -> summary
+  sample.py                      # token-free demo comments
+  session.py                     # in-memory run history and reset
+  exports.py                     # Excel, CSV, and raw JSON bytes
+  runtime.py                     # cached model resource
+  visuals.py                     # chart data and lazy word clouds
+  ui.py                          # shared presentation helpers
+  views/
+    analyze.py
+    workflow.py
+tests/                           # pytest + Streamlit AppTest
+.streamlit/
+  config.toml                    # brand theme
+  secrets.toml.example           # optional HF_TOKEN documentation
+scripts/
+  live_tiktok_smoke.py           # one real 5-comment TikTok run
+```
+
+## Deploy on Streamlit Community Cloud
+
+1. Push the repository to GitHub.
+2. In <https://share.streamlit.io>, create an app from the repository.
+3. Set the main file path to `streamlit_app.py`.
+4. Select Python 3.14 (or 3.13 if a package wheel is unavailable).
+5. Leave secrets empty for normal use. A visitor supplies their Apify token in
+   the app.
+6. Optionally add `HF_TOKEN` under app secrets to reduce model-download rate
+   limits. Do **not** add an Apify token to server secrets for a public app.
+
+Community Cloud installs dependencies from the uv project. `uv.lock` points
+torch at the CPU-only index, which avoids the CUDA wheels and keeps the app
+inside the free-tier memory limit. The first analysis after a cold start
+downloads the model; subsequent analyses in that running app reuse it.
+
+## Testing
+
+```bash
+uv run ruff check .
+uv run pytest -q
+```
+
+The suite covers input validation, platform normalization, preprocessing,
+sentiment label mapping, pipeline events, session history, exports, and
+Streamlit app boot/sample flows with fakes. Network and model calls are not part
+of the automated suite. The real TikTok check is the separate
+`scripts/live_tiktok_smoke.py` command described above.
+
+## Cost and privacy
+
+- Apify bills per scraped result. The form shows the requested result count;
+  start small while testing.
+- Only public comments are collected.
+- The Apify token is held in browser session state, never written to run
+  history, exports, or logs.
+- Analyses are in memory. A browser refresh or app restart starts a new session.
+- Sentiment models make mistakes, especially with sarcasm, code-switching, and
+  local slang. Treat the output as a signal, not ground truth.
 
 ## Troubleshooting
 
-### Model Download Issues
+### The first analysis is slow
 
-If the model downloads to your system cache instead of the local `models/` folder:
+The model downloads on first use and runs on CPU. Wait for the status to
+finish; later runs are faster.
 
-1. Stop the application (Ctrl+C)
-2. Delete from system cache: `C:\Users\<YourName>\.cache\huggingface\hub\`
-3. Restart the application
+### Apify rejects the token
 
-### Apify Rate Limits
+Copy it again from Apify Console → Settings → Integrations. The app performs a
+free account lookup before starting a paid actor run.
 
-If you hit rate limits:
+### No comments were returned
 
-1. Wait a few minutes before retrying
-2. Consider upgrading your Apify plan
-3. Reduce the comments per post value
+The post may be private, deleted, login-walled, or have comments disabled. Try a
+different public post, or lower the requested result count.
 
-### Invalid Input Errors
+### X requires at least 20 results
 
-Ensure your URLs match the expected format:
-
-- TikTok URLs must contain `tiktok.com`
-- Instagram URLs must contain `instagram.com` or `instagr.am`
-- Facebook URLs must contain `facebook.com`, `fb.com`, or `fb.watch`
-- X URLs must contain `x.com` or `twitter.com`
-
-## Contributing
-
-Contributions are welcome. Please feel free to submit a Pull Request.
-
-1. Fork the repository
-2. Create your feature branch (`git checkout -b feature/AmazingFeature`)
-3. Commit your changes (`git commit -m 'Add some AmazingFeature'`)
-4. Push to the branch (`git push origin feature/AmazingFeature`)
-5. Open a Pull Request
+That minimum comes from the X search actor. The form enforces it.
 
 ## License
 
-This project is licensed under the MIT License - see the LICENSE file for details.
+MIT. See `LICENSE` if present.
 
 ## Acknowledgments
 
 - [w11wo](https://huggingface.co/w11wo) for the Indonesian RoBERTa sentiment model
-- [Apify](https://apify.com/) for social media scraping infrastructure
-- [Streamlit](https://streamlit.io/) for the intuitive web interface
-
-## Contact
-
-For questions or support, please open an issue on GitHub.
-
----
+- [Apify](https://apify.com/) for the scraping actors
+- [Streamlit](https://streamlit.io/) for the app framework

@@ -15,13 +15,17 @@ wheels/
 # Project-specific
 data/
 docs/
+models/
 *.xlsx
 *.csv
 
 # Reference
-reference/
 setup/
-hf_deploy_reference/
 
-# Upload
-upload/
+# Other
+others/
+
+# AXIOM
+.agents/
+.env.axiom
+opencode.json

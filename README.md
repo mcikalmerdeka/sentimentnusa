@@ -1,22 +1,8 @@
----
-title: SentimentNusa
-emoji: 🎭
-colorFrom: green
-colorTo: blue
-sdk: gradio
-sdk_version: "6.11.0"
-python_version: "3.14"
-app_file: app.py
-pinned: false
----
-
 # SentimentNusa
 
 ![SentimentNusa](assets/SentimentNusa.png)
 
 **SentimentNusa** is a social media sentiment analysis tool designed for Indonesian language content. It scrapes comments from TikTok and Instagram posts, analyzes sentiment using state-of-the-art NLP models, and provides rich visualizations of the results.
-
-Try the live app on [Hugging Face Space](https://huggingface.co/spaces/mcikalmerdeka/sentiment-nusa)
 
 ## Features
 
@@ -25,7 +11,7 @@ Try the live app on [Hugging Face Space](https://huggingface.co/spaces/mcikalmer
 - **Smart Text Preprocessing**: Automatic cleaning, normalization, and slang translation
 - **Raw Data Persistence**: Automatically saves raw extraction data for future reference
 - **Rich Visualizations**: Sentiment distribution charts and word clouds
-- **User-Friendly Interface**: Interactive Gradio web UI
+- **User-Friendly Interface**: Interactive Streamlit web UI
 - **Data Export**: Export results to Excel for further analysis
 
 ## Quick Start
@@ -104,32 +90,30 @@ Use the "Try Sample" tab to test the system with pre-loaded sample comments cove
 
 ```
 SentimentNusa/
-├── app.py                      # Main Gradio application entry point
+├── app.py                      # Main Streamlit application entry point
 ├── requirements.txt            # Python dependencies
 ├── .env                        # Environment variables (API tokens)
-├── .env.example               # Example environment file
-├── .opencode.json             # MCP server configuration
-├── models/                     # Downloaded Hugging Face models (~500MB)
+├── .env.example                # Example environment file
+├── models/                     # Hugging Face model cache (downloaded at runtime)
 ├── data/                       # Data directory
-│   └── raw/                   # Raw extraction data (JSON files)
-├── src/
-│   ├── config/
-│   │   └── settings.py        # Configuration and constants
-│   ├── core/
-│   │   ├── scraper.py         # Apify integration for social media scraping
-│   │   ├── preprocessor.py    # Text cleaning and normalization
-│   │   ├── sentiment_analyzer.py  # Sentiment analysis using transformers
-│   │   └── visualizer.py      # Charts and word clouds
-│   └── utils/
-│       └── helpers.py         # Utility functions
-└── reference/                  # Reference documentation
+│   └── raw/                    # Raw extraction data (JSON files)
+└── src/
+    ├── config/
+    │   └── settings.py         # Configuration and constants
+    ├── core/
+    │   ├── scraper.py          # Apify integration for social media scraping
+    │   ├── preprocessor.py     # Text cleaning and normalization
+    │   ├── sentiment_analyzer.py  # Sentiment analysis using transformers
+    │   └── visualizer.py       # Charts and word clouds
+    └── utils/
+        └── helpers.py          # Utility functions
 ```
 
 ## Technology Stack
 
 | Component           | Technology                                                                                                                      |
 | ------------------- | ------------------------------------------------------------------------------------------------------------------------------- |
-| **Web Framework**   | [Gradio](https://gradio.app/)                                                                                                   |
+| **Web Framework**   | [Streamlit](https://streamlit.io/)                                                                                                   |
 | **Scraping**        | [Apify](https://apify.com/) + [apify-client](https://pypi.org/project/apify-client/)                                            |
 | **ML/NLP**          | [Hugging Face Transformers](https://huggingface.co/docs/transformers/)                                                          |
 | **Sentiment Model** | [w11wo/indonesian-roberta-base-sentiment-classifier](https://huggingface.co/w11wo/indonesian-roberta-base-sentiment-classifier) |
@@ -176,7 +160,7 @@ APIFY_INSTAGRAM_ACTOR=SbK00X0JYCPblD2wp
 APIFY_X_ACTOR=CJdippxWmn9uRfooo
 
 # Optional
-HUGGINGFACE_TOKEN=your_hf_token_here  # If you hit rate limits
+HF_TOKEN=your_hf_token_here  # Avoids rate limits on model download
 ```
 
 ### Apify Actors
@@ -268,7 +252,7 @@ This project is licensed under the MIT License - see the LICENSE file for detail
 
 - [w11wo](https://huggingface.co/w11wo) for the Indonesian RoBERTa sentiment model
 - [Apify](https://apify.com/) for social media scraping infrastructure
-- [Gradio](https://gradio.app/) for the intuitive web interface
+- [Streamlit](https://streamlit.io/) for the intuitive web interface
 
 ## Contact
 

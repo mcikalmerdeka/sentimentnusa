@@ -7,7 +7,6 @@ requires-python = ">=3.14"
 dependencies = [
     "apify-client>=2.5.0",
     "charset-normalizer>=3.4.7",
-    "gradio>=6.11.0",
     "idna>=3.11",
     "matplotlib>=3.10.8",
     "numpy>=2.4.4",
@@ -17,6 +16,7 @@ dependencies = [
     "python-dotenv>=1.2.2",
     "requests>=2.33.1",
     "seaborn>=0.13.2",
+    "streamlit>=1.68.0",
     "torch>=2.11.0",
     "transformers>=5.5.1",
     "urllib3>=2.6.3",

@@ -7,7 +7,7 @@ seaborn
 wordcloud
 transformers
 torch
-gradio
+streamlit
 requests
 urllib3
 charset-normalizer

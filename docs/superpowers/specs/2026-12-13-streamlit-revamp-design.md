@@ -1,7 +1,7 @@
 # SentimentNusa Streamlit Revamp — Design Spec
 
 **Date:** 2026-12-13
-**Status:** Approved design, pending spec review
+**Status:** Approved and implemented (2026-12-13)
 **Owner:** SentimentNusa
 **Target:** Local development + Streamlit Community Cloud free tier
 

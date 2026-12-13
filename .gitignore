@@ -20,7 +20,8 @@ models/
 *.csv
 
 # Reference
-setup/
+reference_revamp_3/
+prompt.md
 
 # Other
 others/

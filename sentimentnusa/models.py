@@ -7,7 +7,7 @@ from typing import Any, Mapping
 
 import pandas as pd
 
-from .config import DEFAULT_X_QUERY_TYPE, SENTIMENTS
+from .config import DEFAULT_X_QUERY_TYPE
 
 
 @dataclass(frozen=True)
@@ -79,14 +79,3 @@ class PipelineEvent:
     message: str
     fraction: float | None = None
     run: AnalysisRun | None = None
-
-
-def empty_summary() -> RunSummary:
-    """Return a zeroed summary with every sentiment label present."""
-    return RunSummary(
-        total=0,
-        counts={label: 0 for label in SENTIMENTS},
-        percentages={label: 0.0 for label in SENTIMENTS},
-        dominant=None,
-        mean_confidence=0.0,
-    )

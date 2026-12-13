@@ -275,6 +275,7 @@ def _render_comments(run: AnalysisRun) -> None:
     display = filtered[
         ["text", "sentiment", "confidence", "author", "created_at", "likes", "url"]
     ].copy()
+    display["sentiment"] = display["sentiment"].str.title()
     display["created_at"] = display["created_at"].map(ui.format_timestamp)
     st.dataframe(
         display,

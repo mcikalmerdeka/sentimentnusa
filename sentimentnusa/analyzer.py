@@ -3,9 +3,10 @@
 from __future__ import annotations
 
 import logging
+import os
 from typing import Any, Callable, Sequence
 
-from .config import BATCH_SIZE, MAX_TEXT_LENGTH, MODELS_DIR, SENTIMENT_MODEL
+from .config import BATCH_SIZE, MAX_TEXT_LENGTH, MODELS_DIR, SENTIMENT_MODEL, get_secret
 from .errors import AnalysisError, ModelLoadError
 from .models import SentimentPrediction
 
@@ -46,6 +47,9 @@ class SentimentAnalyzer:
 
     def _load(self) -> None:
         try:
+            hf_token = get_secret("HF_TOKEN")
+            if hf_token:
+                os.environ.setdefault("HF_TOKEN", hf_token)
             if self._pipeline_factory is None:
                 from transformers import pipeline
 

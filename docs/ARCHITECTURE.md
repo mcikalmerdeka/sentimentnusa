@@ -278,7 +278,7 @@ exactly 5 comments from the configured TikTok video. It is not part of pytest.
 | Package layout | `sentimentnusa/` domain package | Testable boundaries; avoids generic `src/` |
 | History | Session state | No database; works with ephemeral Cloud storage |
 | Token | Per visitor | Public app must not spend owner credits |
-| Chart | Native Streamlit bar chart | Theme-aware and low-maintenance |
+| Chart | Altair bar chart via st.altair_chart | Sentiment-coded colors with native Streamlit theming |
 | Word clouds | PNG bytes, cached | Keeps Dashboard simple; no temp files |
 | Exports | In-memory bytes | No disk assumptions; works on Cloud |
 | Torch | CPU index | Fits free-tier memory; model is CPU-only anyway |

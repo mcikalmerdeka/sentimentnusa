@@ -122,7 +122,7 @@ scripts/
 1. Push the repository to GitHub.
 2. In <https://share.streamlit.io>, create an app from the repository.
 3. Set the main file path to `streamlit_app.py`.
-4. Select Python 3.14 (or 3.13 if a package wheel is unavailable).
+4. Select Python 3.14. The uv lock and the CPU torch wheel require it.
 5. Leave secrets empty for normal use. A visitor supplies their Apify token in
    the app.
 6. Optionally add `HF_TOKEN` under app secrets to reduce model-download rate

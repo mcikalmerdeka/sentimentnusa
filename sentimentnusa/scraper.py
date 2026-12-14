@@ -6,7 +6,7 @@ import logging
 import re
 from dataclasses import replace
 from typing import Any
-from urllib.parse import urlparse, urlunparse
+from urllib.parse import parse_qsl, urlencode, urlparse, urlunparse
 
 from apify_client import ApifyClient
 
@@ -31,8 +31,11 @@ def parse_inputs(raw: str) -> tuple[str, ...]:
     return tuple(dict.fromkeys(parts))
 
 
-def canonicalize_url(value: str) -> str:
-    """Return scheme + host + path, stripping tracking query strings."""
+_FACEBOOK_ID_PARAMS = {"story_fbid", "id", "v", "fbid", "set"}
+
+
+def canonicalize_url(value: str, platform: str | None = None) -> str:
+    """Strip tracking parameters while preserving Facebook post identity."""
     value = value.strip()
     if not value:
         return ""
@@ -40,7 +43,17 @@ def canonicalize_url(value: str) -> str:
         value = f"https://{value}"
     parsed = urlparse(value)
     path = parsed.path.rstrip("/") or "/"
-    return urlunparse((parsed.scheme.lower(), parsed.netloc.lower(), path, "", "", ""))
+
+    query = ""
+    if platform == "facebook":
+        identity = [
+            (key, item)
+            for key, item in parse_qsl(parsed.query, keep_blank_values=True)
+            if key in _FACEBOOK_ID_PARAMS
+        ]
+        query = urlencode(identity)
+
+    return urlunparse((parsed.scheme.lower(), parsed.netloc.lower(), path, "", query, ""))
 
 
 def _host_matches(host: str, domains: tuple[str, ...]) -> bool:
@@ -73,7 +86,7 @@ def validate_request(request: AnalysisRequest) -> AnalysisRequest:
         if not value:
             continue
         if spec.input_kind == "urls":
-            canonical = canonicalize_url(value)
+            canonical = canonicalize_url(value, spec.key)
             host = urlparse(canonical).netloc
             if not host or not _host_matches(host, spec.domains):
                 expected = " or ".join(spec.domains)

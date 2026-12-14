@@ -3,6 +3,9 @@ from pathlib import Path
 from streamlit.testing.v1 import AppTest
 
 from sentimentnusa import runtime
+from sentimentnusa.errors import ModelLoadError, ScraperError
+from sentimentnusa.models import PipelineEvent
+from sentimentnusa.views import analyze as analyze_view
 from tests.fakes import FakeAnalyzer
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -77,6 +80,52 @@ def test_missing_token_shows_guidance_without_calling_apify():
 
     assert not app.exception
     assert any("Enter your Apify API token" in item.value for item in app.error)
+
+
+def test_comment_search_accepts_regex_metacharacters(monkeypatch):
+    monkeypatch.setattr(runtime, "get_analyzer", lambda: FakeAnalyzer())
+    app = AppTest.from_file(APP, default_timeout=60).run()
+    next(button for button in app.button if button.label == "Try sample data").click().run()
+
+    search = next(field for field in app.text_input if field.label == "Search comments")
+    search.set_value("(").run()
+
+    assert not app.exception
+    assert app.dataframe
+
+
+def test_failed_sample_keeps_the_page_usable(monkeypatch):
+    def fail():
+        raise ModelLoadError("model unavailable")
+
+    monkeypatch.setattr(runtime, "get_analyzer", fail)
+    app = AppTest.from_file(APP, default_timeout=60).run()
+    next(button for button in app.button if button.label == "Try sample data").click().run()
+
+    assert not app.exception
+    assert any("model unavailable" in item.value for item in app.error)
+    assert any(button.label == "Try sample data" for button in app.button)
+
+
+def test_failed_live_run_keeps_the_previous_dashboard(monkeypatch):
+    monkeypatch.setattr(runtime, "get_analyzer", lambda: FakeAnalyzer())
+
+    def failing_run(*args, **kwargs):
+        yield PipelineEvent("validate", "Checking inputs…", 0.1)
+        raise ScraperError("actor failed")
+
+    monkeypatch.setattr(analyze_view, "run_analysis", failing_run)
+    app = AppTest.from_file(APP, default_timeout=60).run()
+    next(button for button in app.button if button.label == "Try sample data").click().run()
+
+    app.text_area[0].set_value("https://www.tiktok.com/@u/video/1")
+    token = next(field for field in app.text_input if field.label == "Apify API token")
+    token.set_value("apify_api_" + "x" * 24)
+    next(button for button in app.button if button.label == "Analyze comments").click().run()
+
+    assert not app.exception
+    assert any("actor failed" in item.value for item in app.error)
+    assert any("Sample" in item.value for item in app.subheader)
 
 
 def test_analyze_page_wrapper_renders_without_the_entrypoint():

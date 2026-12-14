@@ -80,6 +80,23 @@ def test_run_analysis_propagates_analyzer_failure():
         list(run_analysis(request, scraper=FakeScraper(_items()), analyzer=BrokenAnalyzer()))
 
 
+def test_run_analysis_emits_a_model_loading_stage_when_resolving_the_model():
+    request = AnalysisRequest(
+        platform="tiktok",
+        inputs=("https://www.tiktok.com/@u/video/1",),
+        limit=10,
+    )
+    events = list(
+        run_analysis(
+            request,
+            scraper=FakeScraper(_items()),
+            analyzer_factory=lambda: FakeAnalyzer(),
+        )
+    )
+
+    assert any(event.stage == "model" for event in events)
+
+
 def test_sample_run_uses_bundled_comments():
     events = list(run_sample(analyzer=FakeAnalyzer()))
     run = events[-1].run
@@ -87,4 +104,4 @@ def test_sample_run_uses_bundled_comments():
     assert run.is_sample
     assert run.summary.total == 25
     assert run.title.startswith("Sample")
-    assert run.raw_items == ()
+    assert len(run.raw_items) == 25

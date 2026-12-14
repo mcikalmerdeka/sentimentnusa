@@ -146,11 +146,16 @@ def run_analysis(
     if df.empty:
         raise AnalysisError("No usable comments remained after text cleaning.")
 
-    yield PipelineEvent("analyze", f"Analyzing {len(df)} comments…", 0.5)
     active_analyzer = analyzer
     if active_analyzer is None:
+        yield PipelineEvent(
+            "model",
+            "Loading the Indonesian sentiment model (first run only)…",
+            0.45,
+        )
         active_analyzer = analyzer_factory() if analyzer_factory else SentimentAnalyzer()
 
+    yield PipelineEvent("analyze", f"Analyzing {len(df)} comments…", 0.55)
     run = _analyze_frame(request, df, tuple(extra_warnings), started, active_analyzer, raw_items)
     yield PipelineEvent("complete", "Analysis complete", 1.0, run=run)
 
@@ -165,18 +170,9 @@ def run_sample(
     request = AnalysisRequest(platform="sample", inputs=(), limit=25, is_sample=True)
     yield PipelineEvent("validate", "Loading sample comments…", 0.05)
 
-    df, warnings = normalize_items(
-        "sample",
-        [
-            {
-                "text": text,
-                "id": f"sample-{index + 1}",
-                "author": "Sample",
-                "likes": 0,
-            }
-            for index, text in enumerate(build_sample_dataframe()["text"].tolist())
-        ],
-    )
+    sample_frame = build_sample_dataframe()
+    raw_items = tuple(sample_frame.to_dict(orient="records"))
+    df, warnings = normalize_items("sample", raw_items)
     df, stats = preprocess_dataframe(df)
     extra_warnings = list(warnings)
     if stats["dropped_empty"] or stats["dropped_duplicates"]:
@@ -184,9 +180,15 @@ def run_sample(
             f"Removed {stats['dropped_empty']} empty and {stats['dropped_duplicates']} duplicate sample comments."
         )
 
-    yield PipelineEvent("analyze", f"Analyzing {len(df)} sample comments…", 0.35)
     active_analyzer = analyzer
     if active_analyzer is None:
+        yield PipelineEvent(
+            "model",
+            "Loading the Indonesian sentiment model (first run only)…",
+            0.3,
+        )
         active_analyzer = analyzer_factory() if analyzer_factory else SentimentAnalyzer()
-    run = _analyze_frame(request, df, tuple(extra_warnings), started, active_analyzer, ())
+
+    yield PipelineEvent("analyze", f"Analyzing {len(df)} sample comments…", 0.4)
+    run = _analyze_frame(request, df, tuple(extra_warnings), started, active_analyzer, raw_items)
     yield PipelineEvent("complete", "Sample analysis complete", 1.0, run=run)

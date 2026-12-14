@@ -554,7 +554,7 @@ Old analysis files are not deleted.
 | Cold-start model download is slow | Lazy load with clear status; document first-run wait; `@st.cache_resource`. |
 | Apify actor schema changes | Centralize input builders and validate with unit tests; actor docs linked in README. |
 | X actor minimum of 20 | Enforce in config and UI; test the boundary. |
-| Word-cloud dependency build failure on Python 3.14 | Verify cp314 wheel availability before locking; fall back to Python 3.13 if needed. |
+| Word-cloud/torch wheel availability on Python 3.14 | Verify cp314 wheels before locking; if unavailable, re-lock the whole project for Python 3.13 rather than only changing the Cloud setting. |
 | User token entered into a public app | Session-only, password field, never logged or exported; no server token. |
 | Model bias / low-confidence predictions | Show confidence, allow filtering, document limitations; do not silently reclassify. |
 

@@ -1,6 +1,8 @@
+import io
 import json
 
 import pandas as pd
+from openpyxl import load_workbook
 
 from sentimentnusa.exports import (
     export_filename,
@@ -37,3 +39,25 @@ def test_excel_export_has_results_and_summary_sheets():
 def test_export_filename_is_safe():
     run = make_run(platform="x", title="X · keyword")
     assert export_filename(run, "xlsx") == "sentimentnusa_x_2026-12-13.xlsx"
+
+
+def test_spreadsheet_exports_neutralize_formulas():
+    run = make_run()
+    run.df.loc[0, "text"] = '=HYPERLINK("https://evil.example","click")'
+    run.df.loc[0, "author"] = "+cmd"
+
+    csv_text = to_csv_bytes(run.df).decode("utf-8-sig")
+    assert "'=HYPERLINK" in csv_text
+    assert "'+cmd" in csv_text
+
+    workbook = load_workbook(io.BytesIO(to_excel_bytes(run.df, run.summary)))
+    sheet = workbook["Results"]
+    assert sheet["A2"].value.startswith("'=HYPERLINK")
+    assert sheet["A2"].data_type == "s"
+
+
+def test_excel_export_handles_an_empty_frame():
+    run = make_run(total=0)
+    data = to_excel_bytes(run.df, run.summary)
+    workbook = load_workbook(io.BytesIO(data))
+    assert workbook["Results"].max_row == 1

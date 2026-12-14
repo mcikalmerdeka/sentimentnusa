@@ -7,6 +7,7 @@ import json
 from typing import Any, Iterable
 
 import pandas as pd
+from openpyxl.utils import get_column_letter
 
 from .models import AnalysisRun, RunSummary
 
@@ -24,10 +25,26 @@ EXPORT_COLUMNS = {
 }
 
 
+_FORMULA_PREFIXES = ("=", "+", "-", "@", "\t", "\r")
+
+
+def _safe_text(value: Any) -> Any:
+    """Neutralize spreadsheet formula injection while preserving the text."""
+    if isinstance(value, str) and value.startswith(_FORMULA_PREFIXES):
+        return f"'{value}"
+    return value
+
+
 def export_frame(df: pd.DataFrame) -> pd.DataFrame:
-    """Return a friendly, stable column order for tabular exports."""
+    """Return a stable, formula-safe frame for CSV and Excel exports."""
     available = [column for column in EXPORT_COLUMNS if column in df.columns]
-    return df[available].rename(columns=EXPORT_COLUMNS).copy()
+    frame = df[available].rename(columns=EXPORT_COLUMNS).copy()
+    for column in frame.columns:
+        if pd.api.types.is_object_dtype(frame[column]) or pd.api.types.is_string_dtype(
+            frame[column]
+        ):
+            frame[column] = frame[column].map(_safe_text)
+    return frame
 
 
 def to_csv_bytes(df: pd.DataFrame) -> bytes:
@@ -71,8 +88,10 @@ def to_excel_bytes(df: pd.DataFrame, summary: RunSummary) -> bytes:
 
         sheet = writer.sheets["Results"]
         for index, column in enumerate(results.columns, start=1):
-            width = max(len(str(column)), *(len(str(value)) for value in results[column].head(50)))
-            sheet.column_dimensions[chr(64 + index)].width = min(max(12, width + 2), 60)
+            lengths = [len(str(column))]
+            lengths.extend(len(str(value)) for value in results[column].head(50))
+            width = max(lengths)
+            sheet.column_dimensions[get_column_letter(index)].width = min(max(12, width + 2), 60)
 
         summary_sheet = writer.sheets["Summary"]
         summary_sheet.column_dimensions["A"].width = 24

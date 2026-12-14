@@ -101,7 +101,11 @@ Spec §13. Final gates: `uv run ruff check .`, `uv run pytest -q`, app boot, sam
 
 ## Execution Notes
 
-- 43 automated tests pass; ruff is clean.
+- 54 automated tests pass; ruff is clean.
 - AppTest covers entrypoint boot, workflow page, sample dashboard, sidebar history, delete, missing-token guidance, and page wrappers.
 - Live TikTok smoke run completed with exactly 5 comments: 4 negative, 1 neutral, 0.92 mean confidence, 45.6 s. Approximate cost: $0.03.
 - The manual Streamlit UI pass is left to the owner; no browser automation was used.
+- Whole-branch review follow-up: literal comment search, formula-safe spreadsheet exports,
+  Facebook post-identity query preservation, per-keyword X limit copy, word-cloud empty
+  buckets, a cold-start model-loading status, sample raw JSON, and Python-version docs.
+  Regression tests were added for each behavior.

@@ -65,6 +65,17 @@ def test_canonicalize_url_strips_tracking_query():
     )
 
 
+def test_facebook_identity_query_is_preserved():
+    assert canonicalize_url(
+        "https://www.facebook.com/story.php?story_fbid=123&id=789&utm_source=x",
+        "facebook",
+    ) == "https://www.facebook.com/story.php?story_fbid=123&id=789"
+    assert canonicalize_url(
+        "https://www.facebook.com/watch/?v=123456&ref=share",
+        "facebook",
+    ) == "https://www.facebook.com/watch?v=123456"
+
+
 def test_validate_request_rejects_wrong_domain_and_low_limits():
     wrong = AnalysisRequest(platform="tiktok", inputs=("https://example.com/video/1",), limit=10)
     with pytest.raises(ConfigurationError):

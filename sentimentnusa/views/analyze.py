@@ -17,6 +17,7 @@ from sentimentnusa.config import (
     is_debug,
 )
 from sentimentnusa.errors import SentimentNusaError
+from sentimentnusa.filters import filter_comments
 from sentimentnusa.models import AnalysisRequest, AnalysisRun
 from sentimentnusa.pipeline import run_analysis, run_sample
 from sentimentnusa.scraper import parse_inputs
@@ -165,13 +166,20 @@ def _render_form(expanded: bool) -> None:
                 ),
             )
             limit_col, options_col = st.columns([2, 1])
+            limit_label = "Results per keyword" if spec.key == "x" else "Results to fetch"
+            limit_help = (
+                "X applies this limit to each keyword. Five keywords can return "
+                "up to five times this number."
+                if spec.key == "x"
+                else spec.cost_note
+            )
             limit_col.slider(
-                "Results to fetch",
+                limit_label,
                 min_value=spec.min_results,
-                max_value=500,
+                max_value=MAX_RESULTS,
                 step=10 if spec.key == "x" else 5,
                 key=session.COMMENTS_LIMIT,
-                help=spec.cost_note,
+                help=limit_help,
             )
             if spec.supports_replies:
                 options_col.toggle(
@@ -229,21 +237,12 @@ def _render_form(expanded: bool) -> None:
 
 
 def _filtered_frame(run: AnalysisRun) -> pd.DataFrame:
-    frame = run.df
-    sentiment = st.session_state.get(f"sentiment_filter_{run.id}", "All")
-    if sentiment != "All":
-        frame = frame[frame["sentiment"] == sentiment]
-
-    query = str(st.session_state.get(f"search_{run.id}", "")).strip()
-    if query:
-        text_match = frame["text"].str.contains(query, case=False, na=False)
-        author_match = frame["author"].str.contains(query, case=False, na=False)
-        frame = frame[text_match | author_match]
-
-    min_confidence = float(st.session_state.get(f"confidence_{run.id}", 0.0))
-    if min_confidence > 0:
-        frame = frame[frame["confidence"] >= min_confidence]
-    return frame
+    return filter_comments(
+        run.df,
+        sentiment=str(st.session_state.get(f"sentiment_filter_{run.id}", "All")),
+        query=str(st.session_state.get(f"search_{run.id}", "")),
+        min_confidence=float(st.session_state.get(f"confidence_{run.id}", 0.0)),
+    )
 
 
 def _render_comments(run: AnalysisRun) -> None:
@@ -364,7 +363,7 @@ def render() -> None:
     session.init_session_state()
     if st.session_state.pop(session.PENDING_SAMPLE, False):
         _run_sample()
-        return
+        # Success reruns the app; if the sample failed, keep the page usable.
 
     active = session.get_active_run()
     if active is None:

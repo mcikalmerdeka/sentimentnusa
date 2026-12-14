@@ -71,15 +71,19 @@ def wordcloud_bytes(texts: tuple[str, ...], sentiment: str) -> bytes | None:
 
     from wordcloud import WordCloud
 
-    cloud = WordCloud(
-        width=900,
-        height=420,
-        background_color="white",
-        colormap=_SENTIMENT_COLORMAPS.get(sentiment, "viridis"),
-        stopwords=WORDCLOUD_STOPWORDS,
-        max_words=120,
-        random_state=42,
-    ).generate(text)
+    try:
+        cloud = WordCloud(
+            width=900,
+            height=420,
+            background_color="white",
+            colormap=_SENTIMENT_COLORMAPS.get(sentiment, "viridis"),
+            stopwords=WORDCLOUD_STOPWORDS,
+            max_words=120,
+            random_state=42,
+        ).generate(text)
+    except ValueError:
+        # Every token was a stopword; the UI renders its empty state.
+        return None
     image = cloud.to_image()
     buffer = io.BytesIO()
     image.save(buffer, format="PNG")

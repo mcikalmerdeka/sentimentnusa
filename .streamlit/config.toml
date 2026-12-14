@@ -64,5 +64,8 @@ enableCORS = true
 # logs clean; use the Streamlit Rerun button after code changes.
 fileWatcherType = "none"
 
+[client]
+showErrorDetails = "none"
+
 [browser]
 gatherUsageStats = false

@@ -231,6 +231,9 @@ Security rules:
   `SENTIMENTNUSA_DEBUG=1`.
 - `.streamlit/secrets.toml` is gitignored.
 - Optional `HF_TOKEN` is only for model-download rate limits.
+- Spreadsheet exports prefix formula-like strings (`=`, `+`, `-`, `@`, tab, CR)
+  with an apostrophe so Excel and CSV consumers do not execute untrusted cells.
+- Comment search is literal, not regex, so user input cannot break the dataframe.
 
 ## 14. Deployment
 

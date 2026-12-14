@@ -164,6 +164,14 @@ of the automated suite. The real TikTok check is the separate
 The model downloads on first use and runs on CPU. Wait for the status to
 finish; later runs are faster.
 
+### Streamlit logs mention torchvision or transformers image processing
+
+This is Streamlit's file watcher inspecting `transformers`' lazy modules. Those
+modules expect `torchvision` for image models this app never uses. The setting
+`server.fileWatcherType = "none"` in `.streamlit/config.toml` disables that
+scan. Use the Streamlit **Rerun** button after code changes; do not install
+torchvision just to silence the log.
+
 ### Apify rejects the token
 
 Copy it again from Apify Console → Settings → Integrations. The app performs a

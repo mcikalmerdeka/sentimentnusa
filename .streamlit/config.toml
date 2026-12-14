@@ -59,6 +59,10 @@ textColor = "#EDE9FE"
 [server]
 enableXsrfProtection = true
 enableCORS = true
+# The file watcher introspects transformers' lazy modules, which triggers
+# torchvision imports for image models this app never uses. Disable it to keep
+# logs clean; use the Streamlit Rerun button after code changes.
+fileWatcherType = "none"
 
 [browser]
 gatherUsageStats = false

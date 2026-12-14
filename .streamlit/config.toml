@@ -1,0 +1,71 @@
+[theme]
+baseRadius = "10px"
+buttonRadius = "10px"
+showWidgetBorder = true
+showSidebarBorder = true
+linkUnderline = false
+font = "'Plus Jakarta Sans':https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+headingFont = "'Plus Jakarta Sans':https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@600;700;800&display=swap"
+codeFont = "'JetBrains Mono':https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&display=swap"
+baseFontSize = 15
+headingFontSizes = ["36px", "28px", "22px", "18px", "16px", "14px"]
+headingFontWeights = [700, 700, 600, 600, 500, 500]
+chartCategoricalColors = ["#6D28D9", "#D97706", "#0F766E", "#15803D", "#B91C1C", "#0891B2", "#64748B"]
+
+[theme.light]
+primaryColor = "#6D28D9"
+backgroundColor = "#FBF9F4"
+secondaryBackgroundColor = "#F3EFE7"
+textColor = "#1C1917"
+linkColor = "#6D28D9"
+borderColor = "#DDD6C8"
+dataframeBorderColor = "#DDD6C8"
+dataframeHeaderBackgroundColor = "#F3EFE7"
+greenColor = "#15803D"
+redColor = "#B91C1C"
+orangeColor = "#B45309"
+blueColor = "#1D4ED8"
+violetColor = "#6D28D9"
+grayColor = "#57534E"
+
+[theme.light.sidebar]
+backgroundColor = "#F3EFE7"
+secondaryBackgroundColor = "#EAE4D8"
+borderColor = "#DDD6C8"
+textColor = "#1C1917"
+
+[theme.dark]
+primaryColor = "#C4B5FD"
+backgroundColor = "#120F1A"
+secondaryBackgroundColor = "#1C1726"
+textColor = "#EDE9FE"
+linkColor = "#C4B5FD"
+borderColor = "#30283F"
+dataframeBorderColor = "#30283F"
+dataframeHeaderBackgroundColor = "#1C1726"
+greenColor = "#4ADE80"
+redColor = "#F87171"
+orangeColor = "#FBBF24"
+blueColor = "#60A5FA"
+violetColor = "#C4B5FD"
+grayColor = "#A8A29E"
+
+[theme.dark.sidebar]
+backgroundColor = "#171221"
+secondaryBackgroundColor = "#211A2E"
+borderColor = "#30283F"
+textColor = "#EDE9FE"
+
+[server]
+enableXsrfProtection = true
+enableCORS = true
+# The file watcher introspects transformers' lazy modules, which triggers
+# torchvision imports for image models this app never uses. Disable it to keep
+# logs clean; use the Streamlit Rerun button after code changes.
+fileWatcherType = "none"
+
+[client]
+showErrorDetails = "none"
+
+[browser]
+gatherUsageStats = false
